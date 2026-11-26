@@ -13,8 +13,8 @@ This repository provides the Solidity smart-contract reference implementations, 
 ```text
 .
 ├── contracts/
-│   ├── PaymentContract.sol        # SC_PAY: Dual per-request stake & fee escrow (Appendix C, Listing 1)
-│   └── VerificationContract.sol   # SC_VER: EIP-191 auth, Keccak-256 prefix chain, settlement (Appendix C, Listing 2)
+│   ├── PaymentContract.sol        # SC_PAY: Dual per-request stake & fee escrow (Supplemental Material, Appendix C, Listing 1)
+│   └── VerificationContract.sol   # SC_VER: EIP-191 auth, Keccak-256 prefix chain, settlement (Supplemental Material, Appendix C, Listing 2)
 ├── test/
 │   └── ETLVS.t.sol                # Foundry unit tests for Theorems 5 & 6 contract invariants
 ├── experiments/
@@ -29,9 +29,9 @@ This repository provides the Solidity smart-contract reference implementations, 
 
 | Paper Component | Artifact File | Key Mechanisms Covered |
 |---|---|---|
-| Section V-A (Fig. 4) & Appendix C (Listing 1) | `contracts/PaymentContract.sol` | `depositServiceFee()`, `stakeCS()`, dual per-request `reserveFunds()`, solvent `compensateDU()` & `distributeFee()` |
-| Section V-A (Fig. 4) & Appendix C (Listing 2) | `contracts/VerificationContract.sol` | `onlyDO` `storeVT()`, EIP-191 `recoverSigner()`, `registerSearch()`, `_checkPrefix()`, C-ES-attested `commitResponse()`, `verify()`, `claimTimeout()` |
-| Theorems 5 & 6 (Section VI-B, Appendix B-E/F) | `test/ETLVS.t.sol` | Access control, replay resistance, false-slashing prevention, C-ES receipt enforcement, 50-query concurrent escrow solvency |
+| Section V-A (Fig. 4) & Supplemental Material Appendix C (Listing 1) | `contracts/PaymentContract.sol` | Role constructor, one-time `setVerContract()`, `depositServiceFee()`, `stakeCS()`, dual per-request `reserveFunds()`, solvent `compensateDU()` & `distributeFee()` |
+| Section V-A (Fig. 4) & Supplemental Material Appendix C (Listing 2) | `contracts/VerificationContract.sol` | Role constructor, `onlyDO` `storeVT()`, EIP-191 `recoverSigner()`, `registerSearch()`, `_checkPrefix()`, C-ES-attested `commitResponse()`, `verify()`, `claimTimeout()` |
+| Theorems 5 & 6 (Section VI-B; Supplemental Material Appendix B-E/F) | `test/ETLVS.t.sol` | Access control, replay resistance, false-slashing prevention, C-ES receipt enforcement, 50-query concurrent escrow solvency |
 | Section VII-B (Fig. 6(b)) | `experiments/enron_fuzzy_recall.py` | Pairs coding (`l=256`), `q=5` MinHash LSH tables (`k=8`, `4` bands of width `2`), `200` sampled queries (`ED <= 1`) |
 
 ---
