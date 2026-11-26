@@ -1,0 +1,11 @@
+# Foundry artifacts
+out/
+cache/
+broadcast/
+lib/
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
