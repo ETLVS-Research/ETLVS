@@ -1,6 +1,6 @@
-# ETLVS: Smart Contracts and Fuzzy-Recall Evaluation Artifact
+# ETLVS: Smart Contracts and Retrieval Evaluation Artifact
 
-This repository provides the Solidity smart-contract reference implementations, automated security-invariant tests, and reproducible fuzzy-recall evaluation script accompanying the manuscript:
+This repository provides the Solidity smart-contract reference implementations, automated security-invariant tests, and reproducible fuzzy-recall and human-judged ranking (`NDCG@k`) evaluation scripts accompanying the manuscript:
 
 > **Blockchain-Assisted Verifiable Ranked Fuzzy Search over Encrypted Cloud Data with Edge-Assisted Decryption**  
 > Mande Xie, Zhen Zhang, Haibo Hong, Anfeng Liu, Guoping Zhang, and Jiefeng Ye  
@@ -18,7 +18,8 @@ This repository provides the Solidity smart-contract reference implementations, 
 ├── test/
 │   └── ETLVS.t.sol                # Foundry unit tests for Theorems 5 & 6 contract invariants
 ├── experiments/
-│   └── enron_fuzzy_recall.py      # Reproducible Dataset B (Enron) keyword-level fuzzy recall script (Section VII-B)
+│   ├── enron_fuzzy_recall.py      # Reproducible Dataset B (Enron) keyword-level fuzzy recall script (Section VII-B)
+│   └── nfcorpus_ranking_ndcg.py   # Reproducible Dataset C (BEIR NFCorpus) human-judged NDCG@k & fuzzy recall script (Section VII-B)
 ├── foundry.toml                   # Solidity 0.8.20 compiler & Foundry profile
 └── LICENSE                        # MIT License
 ```
@@ -32,7 +33,8 @@ This repository provides the Solidity smart-contract reference implementations, 
 | Section V-A (Fig. 4) & Supplemental Material Appendix C (Listing 1) | `contracts/PaymentContract.sol` | Role constructor, one-time `setVerContract()`, `depositServiceFee()`, `stakeCS()`, dual per-request `reserveFunds()`, solvent `compensateDU()` & `distributeFee()` |
 | Section V-A (Fig. 4) & Supplemental Material Appendix C (Listing 2) | `contracts/VerificationContract.sol` | Role constructor, `onlyDO` `storeVT()`, EIP-191 `recoverSigner()`, `registerSearch()`, `_checkPrefix()`, C-ES-attested `commitResponse()`, `verify()`, `claimTimeout()` |
 | Theorems 5 & 6 (Section VI-B; Supplemental Material Appendix B-E/F) | `test/ETLVS.t.sol` | Access control, replay resistance, false-slashing prevention, C-ES receipt enforcement, 50-query concurrent escrow solvency |
-| Section VII-B (Fig. 6(b)) | `experiments/enron_fuzzy_recall.py` | Pairs coding (`l=256`), `q=5` MinHash LSH tables (`k=8`, `4` bands of width `2`), `200` sampled queries (`ED <= 1`) |
+| Section VII-B (Table VIII) | `experiments/enron_fuzzy_recall.py` | Dataset B (Enron, `n=1,000`): Pairs coding (`l=256`), `q=5` MinHash LSH tables (`k=8`, `4` bands of width `2`), `200` queries (`ED <= 1`, recall `0.969`) |
+| Section VII-B (Fig. 6(b), Table VIII) | `experiments/nfcorpus_ranking_ndcg.py` | Dataset C (BEIR NFCorpus, `n=3,633`): fuzzy recall (`0.971`) and human-judged `NDCG@k` ablation (`Unranked` vs. `TF-IDF` vs. `TF-IDF + WZS`) |
 
 ---
 
@@ -82,7 +84,19 @@ The test suite (`test/ETLVS.t.sol`) validates:
    python experiments/enron_fuzzy_recall.py /path/to/enron_mail_20150507/maildir
    ```
 
-With the fixed random seed (`20251125`) and protocol parameters (`l=256`, `q=5`, `k=8`, `4` bands of width `2`, `1,000` emails, `200` queries), the script reproduces the keyword-level fuzzy recall (`0.969`) reported in Section VII-B and Fig. 6(b).
+With the fixed random seed (`20251125`) and protocol parameters (`l=256`, `q=5`, `k=8`, `4` bands of width `2`, `1,000` emails, `200` queries), the script reproduces the keyword-level fuzzy recall (`0.969`) reported in Section VII-B and Table VIII.
+
+---
+
+## 3. Reproducing Human-Judged Ranking Quality (`NDCG@k`) and Fuzzy Recall (Dataset C: NFCorpus)
+
+Run the standalone NFCorpus evaluation script (which automatically downloads and caches the public 2.3 MB BEIR NFCorpus archive when `--download` is passed):
+
+```bash
+python experiments/nfcorpus_ranking_ndcg.py --download
+```
+
+This reproduces all Dataset C numbers reported in Section VII-B, Fig. 6(b), and Table VIII (`n = 3,633` biomedical documents, `0.971` keyword-level fuzzy recall at `ED <= 1`, and human-judged `NDCG@5..25` across `Unranked`, `TF-IDF Only`, and `ETLVS TF-IDF + WZS` on both the full `526`-query human-judged pool and the official `46`-query `test.tsv` split).
 
 ---
 
